@@ -54,3 +54,6 @@ Node 및 Docker의 MODE=test 모두 가상 매장 37개와 날짜·중복·누�
 - tools/erp/README.txt 참고. node tests/erp.cjs 로 모의 응답 검증. 8가지 중 하나씩 선택하는 읽기 전용 건수 확인용이며 기본은 가맹점 기본정보입니다. Windows 실행과 실제 인증은 미검증입니다. 토큰은 로컬 숨김 입력으로만 받습니다.
 - 메뉴 판매량은 월별, 손익분석표는 연도 조회 후 월별 구분, 손익분석은 기간 필드 없음. 전일 매출은 기존 엑셀 경로를 유지하고 ERP 금액과 합산하지 않습니다. 운영 자동화·예약에는 연결하지 않았습니다.
 - Windows v2는 PowerShell 실행 정책 오류를 해결하기 위해 start.cmd에서 Node.js 22 이상을 직접 호출합니다. Linux 가상 터미널로 숨김 입력 및 모의 응답을 검증했습니다.
+
+## ERP 크롬 점검 도구 v3
+Node.js가 없는 PC에서는 chrome://extensions 에서 개발자 모드로 tools/erp/chrome 폴더를 로드하고 SCFB ERP 연결 확인 아이콘을 누릅니다. 기존 매출 도구와 별개입니다. python tests/erp_chrome.py 로 모의 화면 확인. 실제 확장 설치와 토큰 인증은 미검증입니다.

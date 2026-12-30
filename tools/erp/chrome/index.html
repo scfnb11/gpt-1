@@ -1,0 +1,20 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<title>SCFB ERP 연결 확인</title>
+<style>
+body{background:#f4f6fb;color:#192645;font:16px/1.6 "Malgun Gothic",sans-serif}
+main{max-width:440px;margin:8vh auto;padding:36px;background:white;border-radius:22px;box-shadow:0 8px 36px #2027490c}
+b{color:#5143bd}h1{margin:6px 0;font-size:26px}p{color:#52617c;font-size:14px}
+label{display:block;margin:20px 0 6px;font-weight:bold}
+input,select,button,output{box-sizing:border-box;width:100%;padding:12px;border-radius:10px;border:1px solid #c8d0de;font:inherit}
+button{margin:20px 0;background:#5143bd;color:white;font-weight:bold;cursor:pointer;border:none}
+button:disabled{opacity:.6}output{display:block;background:#eef3ff;border:none}output[data-ok=yes]{background:#daf9ea;color:#005d40}
+</style>
+<main><b>SC F&amp;B · 리드플래닛</b><h1>ERP 연결 확인</h1>
+<p>선택한 항목을 한 번 조회하고 전체 건수만 표시합니다.<br>토큰은 openapi.leadplanet.kr로만 보내며 저장하지 않습니다.</p>
+<label for="kind">조회 항목</label>
+<select id="kind"><option value="stores">가맹점 기본정보</option><option value="menus">메뉴 판매량</option><option value="income">손익분석표 (선택 연도 전체)</option><option value="profit">손익분석</option><option value="surveys">설문현황</option><option value="approvals">활동관리결재</option><option value="contracts">전자계약 완료</option><option value="notices">공지사항</option></select>
+<div hidden id="period"><label for="month">조회 연월</label><input type="month" id="month"></div>
+<label for="token">고유토큰</label><input id="token" type="password" autocomplete="off" placeholder="토큰 원문만 붙여넣으세요">
+<button id="run">연결 확인</button>
+<output aria-live="polite">조회 대기 중</output></main>
+<script src="api.js"></script><script src="ui.js"></script></html>

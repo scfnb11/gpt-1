@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "version": "3.0.0",
+  "name": "SCFB ERP 연결 확인",
+  "host_permissions": ["https://openapi.leadplanet.kr/*"],
+  "background": {"service_worker":"open.js"},
+  "action": {"default_title":"ERP 연결 확인 열기"},
+  "options_page":"index.html",
+  "content_security_policy":{"extension_pages":"script-src 'self'; object-src 'none'; connect-src https://openapi.leadplanet.kr"}
+}

@@ -1,0 +1,51 @@
+"use strict";
+
+// One explicit read per invocation. Never log the response body or request.
+const paths = new Map([
+  ["stores", "franchise-stores"],
+  ["profit", "franchise-profit-analysis"],
+  ["income", "franchise-income-statements"],
+  ["menus", "menu-sales"],
+  ["surveys", "surveys"],
+  ["approvals", "activity-approvals"],
+  ["contracts", "contracts/completed"],
+  ["notices", "franchise-notices"],
+]);
+
+function query(kind, month) {
+  if (!paths.has(kind)) throw Error("CHECK_KIND");
+  const url = new URL("https://openapi.leadplanet.kr/api/v1/" + paths.get(kind));
+  const params = url.searchParams;
+  params.set("page", "1");
+  params.set("size", "1");
+  if (kind === "stores" || kind === "profit") return url;
+  if (!/^20\d\d(0[1-9]|1[012])$/.test(month)) throw Error("CHECK_MONTH");
+  const year = month.slice(0, 4);
+  if (kind === "income") params.set("year", year);
+  else if (kind === "menus") params.set("salesMonth", month);
+  else {
+    params.set("fromDate", year + "-" + month.slice(4) + "-01");
+    params.set("toDate", new Date(Date.UTC(+year, +month.slice(4), 0)).toISOString().slice(0, 10));
+  }
+  return url;
+}
+
+async function check(kind, month, token, request = fetch) {
+  const url = query(kind, month);
+  if (!token || /\s/.test(token)) throw Error("CHECK_TOKEN");
+  const response = await request(url, {
+    method: "GET",
+    headers: { Authorization: "Bearer " + token, Accept: "application/json" },
+    redirect: "error", credentials: "omit", cache: "no-store",
+    signal: AbortSignal.timeout(20000),
+  }).catch(() => { throw Error("CONNECTION_FAILED"); });
+  if (!response.ok) throw Error("HTTP_" + response.status);
+  const body = await response.json().catch(() => null);
+  const total = body?.pagination?.totalElements;
+  if (body?.success !== true || !Number.isSafeInteger(total) || total < 0 ||
+      !Array.isArray(body.data) || body.data.length !== Math.min(total, 1))
+    throw Error("CHECK_RESPONSE");
+  return { kind, total };
+}
+
+if (typeof module !== "undefined") module.exports = { check, query };
