@@ -64,3 +64,10 @@ v3.1에서는 토큰 없는 접속 점검을 먼저 실행합니다. webRequest 
 - 노트북에서 이 절부터 진행합니다. 기존 Cloud Run 리소스는 삭제된 상태로 기록됨. 현재 작업에서는 GCP 로그인·배포·예약·유료 전환 없음. [실행 순서](tools/cloud-run/README.txt) 3.0 참조. bash tools/cloud-run/check.sh PROJECT_ID 및 콘솔 무료 잔여량 확인이 우선입니다. 로컬 압축 이미지 추정 0.44 GiB이며 실제 레지스트리 사용량은 별도입니다. 잔여량 불명 시 배포 보류.
 - sh tools/cloud-run/package.sh collector 로 격리 빌드. 네트워크 없는 Docker(1 CPU, 1 GiB)에서 tests/cloud_collect.cjs로 모의 로그인 1회, 2개 다운로드, 검증 및 저장소 중복·충돌 테스트 통과. 실제 사이트 폼과 외부 리소스, GCP 인증은 미확인. 실제 엑셀 두 개의 기존 합계 로컬 재검증 완료.
 - 다음 단계는 전용 비공개 GCS의 MODE=gcs-test 단발 검증입니다. plan.sh는 명령을 출력만 합니다. 이후 MODE=collect 단발 성공과 무료 범위를 확인해야만 한국 시간 09시 예약 검토. 현재 JSON과 원본 저장까지만 구현. 리드플래닛 ERP 토큰과 리드데이타 로그인은 별개입니다.
+
+## ERP 재개 · Secret Manager 1회 점검 (매출 자동화와 독립)
+- 업체가 운영 주소와 외부 접속 시 별도 등록 불필요를 확인했습니다. 이전 PC·모바일 접속 실패와 클라우드 중계 시간 초과의 원인은 미확정입니다. 실제 토큰 인증은 미검증입니다.
+- 인증된 노트북 또는 Google Cloud Shell에서 프로젝트와 Secret Manager 무료 잔여량, 접근 권한 확인. 유료 전환 금지. 비용이 불명확하면 생성 보류. Cloud Run 배포나 스케줄러는 이 테스트에 필요 없습니다.
+- 기존 Secret Manager의 scfb-leadplanet 시크릿이 없으면 사용자가 Google Cloud 콘솔에서 원문만 직접 비공개 입력합니다. 채팅·파일·로그·터미널 출력·캡처에 값 노출 금지. 실제 버전 번호를 사용합니다. 리드데이타 계정과 혼용 금지.
+- 저장소 루트에서 Node 22+, Bash, gcloud 사용. node tests/erp_secret.cjs 및 node tests/erp.cjs 통과 후 bash tools/erp/secret-check.sh PROJECT_ID VERSION 실행. gcloud 단독 출력, 디버그 로깅, tee 금지. 시크릿을 표준 입력으로만 전달합니다. 호출 출발지는 실행한 셸입니다.
+- stores OK 확인 후에만 bash tools/erp/secret-check.sh PROJECT_ID VERSION YYYYMM 으로 최근 완료된 한국 기준 월의 8개 항목 점검. stores 재확인 포함. 손익분석표는 연도, 가맹점·손익분석은 기간 필터 없음. 건수는 행 수이며 0도 성공입니다. 최초 실패 또는 401·429·연결 실패 시 자동 중단. 최초 성공 이후 개별 403은 표시 후 계속. 토큰 원문과 응답 본문은 보고하지 않습니다.
