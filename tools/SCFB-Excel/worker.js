@@ -10,18 +10,37 @@ async function ensure() {
   if (!(await chrome.alarms.get("daily")))
     await chrome.alarms.create("daily", { periodInMinutes: 1 });
 }
-async function check() {
-  await ensure();
-  const { enabled, time, last } = await chrome.storage.local.get([
-    "enabled",
-    "time",
-    "last",
-  ]);
-  const now = kst(),
-    day = now.slice(0, 10);
-  if (!enabled || last === day || now.slice(11, 16) < (time || "09:00")) return;
-  await chrome.storage.local.set({ last: day });
-  await chrome.tabs.create({ url: report + "#daily" });
+// Reserve a bounded attempt before opening the tab. Only a saved, complete
+// report marks the KST day successful. A closed tab can be retried as well.
+let checking = false;
+async function check(nowMs = Date.now()) {
+  if (checking) return;
+  checking = true;
+  try {
+    await ensure();
+    const { enabled, time, last, attempt } = await chrome.storage.local.get([
+      "enabled",
+      "time",
+      "last",
+      "attempt",
+    ]);
+    const now = kst(new Date(nowMs)),
+      day = now.slice(0, 10);
+    if (!enabled || last === day || now.slice(11, 16) < (time || "09:00"))
+      return;
+    const previous = attempt?.day === day ? attempt : null;
+    if (previous && (previous.count >= 3 || nowMs < previous.next)) return;
+    await chrome.storage.local.set({
+      attempt: {
+        day,
+        count: (previous?.count || 0) + 1,
+        next: nowMs + 15 * 60000,
+      },
+    });
+    await chrome.tabs.create({ url: report + "#daily" });
+  } finally {
+    checking = false;
+  }
 }
 chrome.runtime.onStartup.addListener(check);
 chrome.alarms.onAlarm.addListener((a) => {

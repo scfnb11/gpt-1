@@ -1,3 +1,24 @@
+const brands = ["마라랑", "파슐랭파스타"];
+const brandOf = (s) =>
+  s.brand.replace(/\s/g, "").replace(/^파슐랭$/, "파슐랭파스타");
+const expectedCounts = [28, 9];
+function coverage(stores) {
+  const issues = [];
+  for (const [i, brand] of brands.entries()) {
+    const count = stores.filter((s) => brandOf(s) === brand).length;
+    if (count !== expectedCounts[i])
+      issues.push(brand + " " + count + "/" + expectedCounts[i] + "개점");
+  }
+  if (stores.some((s) => !brands.includes(brandOf(s))))
+    issues.push("미등록 브랜드");
+  if (
+    stores.some(
+      (s) => s.values.length !== 8 || !s.values.every(Number.isSafeInteger),
+    )
+  )
+    issues.push("8일치 자료 불완전");
+  return issues;
+}
 function kst(now = new Date()) {
   return new Date(now.getTime() + 32400000).toISOString();
 }
@@ -60,7 +81,7 @@ function combine(parts) {
     throw Error("파일의 마지막 날짜가 다릅니다.");
   if (
     !stores.length ||
-    new Set(stores.map((s) => JSON.stringify([s.brand, s.name]))).size !==
+    new Set(stores.map((s) => JSON.stringify([brandOf(s), s.name]))).size !==
       stores.length
   )
     throw Error("매장이 없거나 중복됩니다.");

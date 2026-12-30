@@ -45,6 +45,9 @@ with sync_playwright() as w:
       const full=combine([a,b]);
       const s=summary(full.stores);
       if(full.stores.length!==37||s.total!==41400||s.zero!==2)throw Error("totals");
+      if(coverage(full.stores).length)throw Error('coverage');
+      const bad=structuredClone(full.stores);bad[0].brand="파슐랭파스타";
+      if(!coverage(bad).length)throw Error('invalid brand split');
       if(shift(kst(new Date('2026-12-31T15:00Z')).slice(0,10),-1)!=='2026-12-31')throw Error("kst");
       for(const test of [()=>combine([a,a]),()=>parseBook(Uint8Array.from(atob(data['마라랑']),c=>c.charCodeAt(0)),'2026-12-28')]){
         let rejected=false;
@@ -63,8 +66,34 @@ with sync_playwright() as w:
        const importScripts=()=>{};
     """+(ext/'worker.js').read_text()+"""
        await check(); if(launches)throw Error('early');
-       clock='09:00'; await check();await check();
+       clock='09:00'; await Promise.all([check(0),check(0)]);await check(899999);
+       if(db.last||launches!==1)throw Error('premature success or early retry');
+       await check(900000);await check(1800000);await check(2800000);
+       if(launches!==3)throw Error('retry limit');
+       db.attempt=null;db.last="2027-01-01";await check();
+       if(launches!==3)throw Error('duplicate after success');
+       db.last="2026-12-31";launches=0;await check();
        if(launches!==1)throw Error("schedule");
+    }""")
+    # Verify the real report page commits the date only with a complete report.
+    ui=b.new_page()
+    ui.set_default_timeout(5000)
+    ui.route("**/*", lambda route:route.fulfill(path=str(ext/route.request.url.split("/")[-1])))
+    ui.add_init_script("""window.state={enabled:true};
+    window.chrome.storage={local:{get:async()=>state,set:async data=>Object.assign(state,data)}};
+    window.chrome.action={setBadgeText:async()=>{}};""")
+    ui.goto("http://localhost/report.html")
+    ui.wait_for_function("document.querySelector('#status').textContent.includes('예약됨')")
+    ui.evaluate("""async()=>{
+      folder=async()=>({});
+      const fake=(n,brand)=>Array.from({length:n},(_,i)=>({name:brand+i,brand,values:Array(8).fill(1000)}));
+      const day=shift(kst().slice(0,10),-1);
+      collect=async(dir,brand)=>({day,stores:fake(brand===brands[0]?27:10,brand)});
+      await run(true);
+      if(state.last||!document.querySelector('.warn'))throw Error('accepted partial');
+      collect=async(dir,brand)=>({day,stores:fake(brand===brands[0]?28:9,brand)});
+      await run(true);await run(true);
+      if(state.last!==kst().slice(0,10)||state.reports.length!==2||document.querySelector('.warn'))throw Error('retry');
     }""")
     b.close()
     print("Fixture export, two brands, duplicates, date validation, Seoul time and scheduler passed")

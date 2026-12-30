@@ -29,3 +29,13 @@ gcloud run jobs create scfb-sales-check --project="$PROJECT_ID" --region=us-cent
 MODE=files에서 /input/a.xlsx, /input/b.xlsx를 읽고 /output/날짜.json을 새로 씁니다.
 REPORT_DATE는 YYYY-MM-DD, 생략 시 한국 시간 전일입니다. 출력이 이미 있으면 덮어쓰지 않습니다.
 실운영에는 입력 및 출력의 지속 저장소가 필요합니다. 리드데이타 자동 로그인, Drive 동기화, 예약 및 알림은 미연결입니다.
+
+선택 기능 · Google Cloud Storage (GCS)
+기본값 MODE=test는 외부 통신을 하지 않습니다. MODE=gcs는 Google Drive와 별개이며 실제 사용 시 저장, 요청 및 트래픽 비용이 생길 수 있습니다. 이 모드는 계정 잔여 무료량과 데이터 저장 위치 및 접근 권한을 확인한 뒤에만 사용하세요. 이 패키지는 리소스를 생성하거나 예약하지 않습니다.
+
+SCFB_BUCKET에는 사전에 준비한 전용 비공개 버킷 이름을 지정합니다(영문 소문자·숫자·하이픈). 공개 액세스 방지 enforced와 균일한 버킷 수준 액세스가 모두 필요합니다. 버킷의 사용자 및 조직 권한도 별도로 확인하세요.
+Cloud Run 실행 서비스 계정의 메타데이터 인증만 사용합니다. 실행 권한과 별도로 storage.buckets.get, 지정된 입력과 결과에 storage.objects.get, reports/ 아래에만 storage.objects.create 권한을 좁게 부여합니다. 목록, 수정, 삭제 또는 키 파일은 필요하지 않습니다.
+
+REPORT_DATE(한국 시간 기준 기본 어제)의 input/YYYY-MM-DD/a.xlsx와 b.xlsx를 읽습니다. 각 파일은 5MB 이하이며 한 브랜드씩 마지막 8일의 순매출합계가 필요합니다. 두 파일이 모두 준비된 뒤 실행하세요. 브랜드별 기준 수는 tools/SCFB-Excel/sales.js의 expectedCounts입니다. 실매장 명단은 검사하지 않습니다.
+reports/YYYY-MM-DD.json에는 일자, 점포 수, 매출·전주 합계, 증감률, 0원·하락 매장 수, 브랜드별 집계만 저장합니다. 동일 집계로 재실행 시 unchanged, 기존 결과와 다르면 REPORT_CONFLICT로 실패하며 덮어쓰지 않습니다.
+INPUT_MISSING이면 수집 완료 여부를, COVERAGE이면 브랜드별 점포 수와 날짜별 빈칸을 확인하세요. BUCKET_PRIVACY이면 버킷 설정을 점검하세요. 작업 실패가 자동 재시도를 뜻하지는 않습니다. 노트북용 확장의 재시도와 독립적입니다.

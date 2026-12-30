@@ -3,9 +3,6 @@ const money = (v) =>
   v == null ? "자료 없음" : v.toLocaleString("ko-KR") + "원";
 const delta = (v, b) =>
   v == null || !b ? "비교 불가" : (((v - b) / b) * 100).toFixed(1) + "%";
-const brands = ["마라랑", "파슐랭파스타"];
-const brandOf = (s) =>
-  s.brand.replace(/\s/g, "").replace(/^파슐랭$/, "파슐랭파스타");
 function node(parent, tag, text, cls) {
   const el = document.createElement(tag);
   if (text != null) el.textContent = text;
@@ -19,18 +16,15 @@ function render({ day, stores, notes = [] }) {
   const top = node(view, "section");
   node(top, "b", day + "　·　리드데이타 순매출합계");
   const { total, week, zero, totals } = summary(stores);
-  const missing = brands.filter((b) => !stores.some((r) => brandOf(r) === b));
+  const issues = coverage(stores);
   const gaps = stores.filter((s) => s.values[7] === null);
-  if (missing.length || stores.length !== 37 || gaps.length || notes.length) {
+  if (issues.length || notes.length) {
     node(
       top,
       "p",
-      [
-        "수집 범위 확인",
-        ...missing.map((b) => b + " 미수집"),
-        stores.length + "개점 수집 (기준 37개점)",
-        ...notes,
-      ].join(" · "),
+      ["수집 범위 확인", ...issues, stores.length + "개점 수집", ...notes].join(
+        " · ",
+      ),
       "warn",
     );
   }
@@ -185,12 +179,14 @@ $("clear").onclick = async () => {
     location.reload();
   }
 };
-async function historyList(newReport) {
+async function historyList(newReport, completedDay) {
   const { reports = [] } = await chrome.storage.local.get("reports");
   if (newReport) {
     reports.unshift(newReport);
     reports.splice(31);
-    await chrome.storage.local.set({ reports });
+    await chrome.storage.local.set(
+      completedDay ? { reports, last: completedDay } : { reports },
+    );
   }
   $("history").replaceChildren(
     ...reports.map(
@@ -305,7 +301,9 @@ $("recover").onclick = async () => {
     message(
       day + " · 저장된 두 파일 분석 완료 · " + data.stores.length + "개점",
     );
-    await chrome.action.setBadgeText({ text: "" });
+    await chrome.action.setBadgeText({
+      text: coverage(data.stores).length ? "!" : "",
+    });
   } catch (e) {
     message(e.message);
     $("settings").open = true;
@@ -382,17 +380,25 @@ async function collect(dir, brand, day) {
       await chrome.tabs.remove(id).catch(() => {});
   }
 }
-async function run() {
+async function run(automatic = false) {
   await navigator.locks.request(
     "scfb-run",
     { ifAvailable: true },
     async (lock) => {
       if (!lock) return message("다른 창에서 보고서를 작성하고 있습니다.");
       $("recover").disabled = $("now").disabled = $("files").disabled = true;
-      const day = shift(kst().slice(0, 10), -1),
+      const today = kst().slice(0, 10),
+        day = shift(today, -1),
         parts = [],
         notes = [];
       try {
+        if (automatic) {
+          const { enabled, last } = await chrome.storage.local.get([
+            "enabled",
+            "last",
+          ]);
+          if (!enabled || last === today) return;
+        }
         const dir = await folder();
         for (const brand of brands) {
           message(day + " · " + brand + " 수집 중입니다. 이 창을 닫지 마세요.");
@@ -404,14 +410,13 @@ async function run() {
         }
         if (!parts.length) throw Error(notes.join(" / "));
         const data = combine(parts);
-        await historyList({ ...data, notes });
-        const partial = notes.length || data.stores.length !== 37;
+        const partial = notes.length || coverage(data.stores).length;
+        await historyList({ ...data, notes }, partial ? null : today);
         message(
           day +
             (partial ? " · 수집 범위를 확인하세요" : " · 두 브랜드 분석 완료"),
         );
         await chrome.action.setBadgeText({ text: partial ? "!" : "OK" });
-        await chrome.storage.local.set({ last: kst().slice(0, 10) });
       } catch (e) {
         message(
           day +
@@ -427,7 +432,7 @@ async function run() {
     },
   );
 }
-$("now").onclick = run;
+$("now").onclick = () => run();
 async function init() {
   const { enabled, time } = await chrome.storage.local.get(["enabled", "time"]);
   $("enabled").checked = !!enabled;
@@ -445,7 +450,7 @@ async function init() {
   await historyList();
   if (location.hash === "#daily") {
     history.replaceState(null, "", location.pathname);
-    if (enabled) await run();
+    if (enabled) await run(true);
   }
 }
 init().catch((e) => message(e.message));
