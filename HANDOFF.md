@@ -59,3 +59,8 @@ Node 및 Docker의 MODE=test 모두 가상 매장 37개와 날짜·중복·누�
 Node.js가 없는 PC에서는 chrome://extensions 에서 개발자 모드로 tools/erp/chrome 폴더를 로드하고 SCFB ERP 연결 확인 아이콘을 누릅니다. 기존 매출 도구와 별개입니다. python tests/erp_chrome.py 로 모의 화면 확인. 실제 확장 설치와 토큰 인증은 미검증입니다.
 
 v3.1에서는 토큰 없는 접속 점검을 먼저 실행합니다. webRequest 권한은 지정한 API 호스트의 네트워크 오류 코드 확인에만 사용합니다. 모의 화면에서 401, 403, 503과 권한 누락을 확인했으며 실환경 인증은 미확인입니다.
+
+## 매출 자동화 3.0 · ERP 보류
+- 노트북에서 이 절부터 진행합니다. 기존 Cloud Run 리소스는 삭제된 상태로 기록됨. 현재 작업에서는 GCP 로그인·배포·예약·유료 전환 없음. [실행 순서](tools/cloud-run/README.txt) 3.0 참조. bash tools/cloud-run/check.sh PROJECT_ID 및 콘솔 무료 잔여량 확인이 우선입니다. 로컬 압축 이미지 추정 0.44 GiB이며 실제 레지스트리 사용량은 별도입니다. 잔여량 불명 시 배포 보류.
+- sh tools/cloud-run/package.sh collector 로 격리 빌드. 네트워크 없는 Docker(1 CPU, 1 GiB)에서 tests/cloud_collect.cjs로 모의 로그인 1회, 2개 다운로드, 검증 및 저장소 중복·충돌 테스트 통과. 실제 사이트 폼과 외부 리소스, GCP 인증은 미확인. 실제 엑셀 두 개의 기존 합계 로컬 재검증 완료.
+- 다음 단계는 전용 비공개 GCS의 MODE=gcs-test 단발 검증입니다. plan.sh는 명령을 출력만 합니다. 이후 MODE=collect 단발 성공과 무료 범위를 확인해야만 한국 시간 09시 예약 검토. 현재 JSON과 원본 저장까지만 구현. 리드플래닛 ERP 토큰과 리드데이타 로그인은 별개입니다.

@@ -101,12 +101,26 @@ async function main() {
     );
     return;
   }
-  assert.ok(["files", "gcs"].includes(mode));
+  assert.ok(["files", "gcs", "gcs-test", "collect"].includes(mode));
   const day = process.env.REPORT_DATE || yesterday;
   assert.match(day, /^\d{4}-\d{2}-\d{2}$/);
   assert.equal(shift(day, 0), day);
-  if (mode === "gcs") {
-    const bucket = await openBucket(process.env.SCFB_BUCKET);
+  if (mode !== "files") {
+    const smoke = mode === "gcs-test";
+    const bucket = await openBucket(process.env.SCFB_BUCKET, fetch, smoke);
+    if (smoke || mode === "collect") {
+      const files = smoke ? brands.map((b,i) => sample(day,b,i))
+        : await require("./collect.cjs").download(day);
+      const expected = analyze(day, files);
+      await bucket.archive(day, files, parseBook);
+      const saved = analyze(day, await bucket.inputs(day));
+      assert.deepEqual(saved, expected);
+      const report = smoke ? {...saved, synthetic:true} : saved;
+      const status = await bucket.save(report);
+      if (smoke) assert.equal(await bucket.save(report), "unchanged");
+      console.log(smoke ? "Synthetic storage check passed" : "Report " + status);
+      return;
+    }
     const result = analyze(day, await bucket.inputs(day));
     console.log("Report " + (await bucket.save(result)));
     return;
@@ -127,7 +141,7 @@ async function main() {
 if (require.main === module)
   main().catch((error) => {
     const codes = [
-      "COVERAGE",
+      "COVERAGE", "LOGIN_FORM", "LOGIN", "SALES_PAGE", "BRAND",
       "BUCKET_NAME",
       "IDENTITY",
       "BUCKET_ACCESS",
