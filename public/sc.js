@@ -1700,6 +1700,7 @@ function go(p) {
   window.scrollTo(0, 0);
 }
 function nav() {
+  if (page === 10) return;
   $("nav").innerHTML = ["홈", "사무실", "가맹점", "업무", "결재함"]
     .map((n, i) =>
       btn(
@@ -1759,4 +1760,4 @@ setInterval(() => {
   }
 }, 3000);
 setInterval(tickDays, 100);
-draw();
+if (!document.querySelector('script[src="/brief.js"]')) draw();

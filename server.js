@@ -21,6 +21,13 @@ if (demo)
     "/sc.css": "public/sc.css",
     "/manifest.webmanifest": "public/sc.webmanifest",
   });
+const personal = demo && process.argv.includes("--sales-preview");
+let brief;
+if (personal) {
+  const { mobileSales } = await import("./mobile-sales.js");
+  brief = mobileSales(process.argv.slice(process.argv.indexOf("--sales-preview")+1));
+  files["/xlsx.js"] = "tools/SCFB-Excel/xlsx.full.min.js";
+}
 const key = demo ? undefined : process.env.OPENAI_API_KEY;
 const port = Number(process.env.PORT || (demo ? 3002 : 3000));
 createServer(async (req, res) => {
@@ -30,6 +37,15 @@ createServer(async (req, res) => {
   };
   try {
     const path = req.url.split("?")[0];
+    if (personal) {
+      res.setHeader("Cache-Control","private, no-store");
+      res.setHeader("Cross-Origin-Resource-Policy","same-origin");
+      res.setHeader("X-Content-Type-Options","nosniff");
+      if (path === "/brief.js" && req.method === "GET") {
+        res.writeHead(200, {"Content-Type":"text/javascript; charset=utf-8"});
+        return res.end(brief);
+      }
+    }
     if (req.method === "GET" && Object.hasOwn(files, path)) {
       const file = files[path],
         data = await readFile(file);
@@ -44,6 +60,8 @@ createServer(async (req, res) => {
           ".woff2": "font/woff2",
         }[extname(file)],
       );
+      if (personal && path === "/") return res.end(data.toString().replace("</head>",
+        '<script defer src="/xlsx.js"></script><script defer src="/brief.js"></script></head>'));
       res.end(data);
     } else if (path === "/config") reply(200, { enabled: !!key });
     else if (path === "/step" && req.method === "POST") {

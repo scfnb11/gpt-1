@@ -1192,3 +1192,40 @@ article p {
 .colleague[hidden] {
   display: none;
 }
+
+/* Owner-only sales brief */
+.brief h1, .brief h2 {margin:0}
+.brief h2 {margin-bottom:10px}
+.brief>.row {margin:8px 0 14px}
+.brief>.row b {color:#605680;font-size:14px}
+.brief .tabs button {flex:auto;padding:10px 6px}
+.brief .overview {background:linear-gradient(120deg,#41309a,#7452e1);color:white;padding:18px 20px}
+.overview .avatar {background:#fff3;border-radius:50%;width:38px}
+.overview strong {font-size:clamp(26px,8vw,36px);margin-top:-3px}
+.overview>div {font-size:14px;color:#eeeaff}
+.overview>div b {color:white}
+.trend {display:flex;gap:4px;margin-top:22px;align-items:end}
+.trend div {flex:1;text-align:center;font-size:clamp(10px,2.85vw,13px)}
+.trend i {display:block;background:#ffffff4d;margin:0 8% 5px;border-radius:6px 6px 2px 2px}
+.trend div:first-child i {background:#c4b9ff}
+.trend div:last-child i {background:#85f2cf}
+.metrics {display:flex;gap:7px}
+.metrics button {flex:1;display:block;background:white;color:#706b84;font-size:13px;padding:12px 2px;border:1px solid #eeeaf9}
+.metrics b {display:block;font-size:21px;color:#392f6e}
+.metrics button.picked {border-color:#7353da;background:#f1edff}
+.brief>p {font-size:12px;margin:10px 0 15px}
+.brief section:not(.overview) .row {padding:6px 0}
+.brief .brandRow,.brief summary {display:flex;align-items:center;gap:6px;width:100%;text-align:left;background:white;font-weight:650;cursor:pointer;padding:13px 0;font-size:14px}
+.brief summary::-webkit-details-marker {display:none}
+.brief details+details,.brief .brandRow+.brandRow,.advice+.advice {border-top:1px solid #f0eef7}
+.brief span+span {text-align:right;margin-left:auto;flex:none}
+.brief small {display:block;font-size:12px;margin:2px 0 0}
+.brief .loss {color:#b24732}
+.values {background:#f7f6fd;padding:10px;border-radius:12px}
+.values div {display:flex;justify-content:space-between;padding:4px;font-size:14px}
+.advice {display:flex;gap:10px;padding:15px 0;align-items:start}
+.advice .avatar {flex:none;width:40px}
+.advice p {color:#544f69}
+.pick {position:relative;background:#f1edff;color:#6242c8;display:block;border-radius:12px;text-align:center;font-weight:700;padding:10px;margin-top:12px}
+.pick input {position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.pick:focus-within {outline:2px solid #6744ce}
