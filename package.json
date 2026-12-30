@@ -1,0 +1,14 @@
+{
+  "name": "orbit-team",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "python3 tests/smoke.py",
+    "demo": "node export-demo.js"
+  },
+  "dependencies": {
+    "lucide": "^0.468.0",
+    "pretendard": "^1.3.9"
+  }
+}

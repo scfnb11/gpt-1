@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "SC F&B · 매일 아침 매출 보고",
+  "version": "2.1.0",
+  "description": "리드데이타 전일 순매출을 내려받아 노트북에서 비교 분석합니다.",
+  "permissions": ["downloads", "alarms", "storage"],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "action": {
+    "default_title": "SC F&B · 일매출 보고서 및 설정"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://leaddata.co.kr/*"],
+      "js": ["panel.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_page": "report.html",
+  "host_permissions": ["https://leaddata.co.kr/*"]
+}

@@ -1,0 +1,22 @@
+node_modules/
+.env
+*.log
+Orbit.html
+SCFB.html
+
+# Local sales exports, reports and authentication material
+*.xlsx
+*.xls
+*.csv
+*.pdf
+*.zip
+SCFB-*.html
+SCFB-*.json
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*.json
+*service-account*.json
+private/
+__pycache__/

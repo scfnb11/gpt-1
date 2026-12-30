@@ -1,0 +1,32 @@
+# SC F&B 개발 인수인계
+
+작업 기준은 GitHub의 `scfnb11/gpt-1` 저장소 `main` 브랜치입니다. 새 채팅에서는 먼저 현재 브랜치와 `git status`를 확인하고, 로컬 변경을 보존하세요. 코드 변경은 Git을 통해 공유합니다. 이전 채팅의 인증 상태, 내려받은 엑셀, 브라우저 저장소와 작업 예약은 새 환경에 복제되지 않습니다.
+
+## 현재 구성
+
+- **가상 사무실** · Node.js 24에서 `npm ci` 후 `node server.js --mobile-demo` 실행. http://127.0.0.1:3002 에서 5개 층, 11개 부서, 24명, 자동 방문과 회의, 말풍선, 가맹점 브리핑과 결재 시뮬레이션을 확인합니다. `public/sc.js`의 매출·계약 조건과 대화는 공개용 예시입니다. 실데이터 연동은 아직 없습니다. `node export-demo.js SCFB.html --sc`로 단일 파일을 생성합니다.
+- **Orbit** · `npm start`로 별도의 5인 데모를 3000번 포트에서 실행합니다. 선택적 모델 설정은 README를 확인하세요.
+- **일매출 확장 프로그램 2.1** · Chrome 확장 프로그램 관리에서 [tools/SCFB-Excel](tools/SCFB-Excel/README.txt) 폴더를 로드합니다. 로그인은 사용자가 직접 합니다. 한국 시각 기준 전일을 마지막 날로 두 브랜드의 8일치 DailySales 시트를 읽습니다. 자동 보고는 노트북과 브라우저가 켜져 있고 로그인·폴더 권한이 유지되어야 합니다. 기존 브라우저에서 파일 수집이 관찰됐으나 반복 예약의 안정성은 미확인입니다. 오류 시 저장 위치 확인 → 해당 SCFB 폴더 연결 → 최근 두 파일 분석. 보고서와 사무실은 아직 별도입니다.
+- **Google Cloud Run Jobs** · [tools/cloud-run](tools/cloud-run/README.txt)은 1회 분석 작업입니다. 로컬 컨테이너에서 가상 데이터와 제공된 두 브랜드 엑셀을 검증했습니다. Google Cloud 배포와 예약은 미실행입니다. 실제 사이트 자동 로그인, Drive 동기화, 실시간 AI 협업 및 모바일 알림도 아직 연결되지 않았습니다.
+
+## 새 환경에서 검증
+
+Bash 또는 Cloud Shell에서 저장소 최상위 디렉터리를 기준으로 실행합니다. Docker 빌드는 준비된 임시 폴더만 사용합니다.
+
+```bash
+stage=$(sh tools/cloud-run/package.sh)
+MODE=test node "$stage/job.cjs"
+docker build -t scfb-job-test "$stage"
+docker run --rm --network none --cpus=1 --memory=512m scfb-job-test
+```
+
+두 테스트 모두 가상 매장 37개와 날짜·중복·누락 검사를 수행하며 성공 시 synthetic 및 passed가 true입니다. Python Playwright와 openpyxl, /usr/bin/chromium이 있는 Linux에서는 `python tests/excel_extension.py`로 모의 다운로드와 예약을 검증합니다. 사무실 화면 테스트는 3002 서버 실행 후 tests/mobile.py, ambient.py, breaks.py, day.py를 각각 실행합니다. 화면 캡처 경로는 /workspace입니다.
+
+## 다음 작업
+
+1. 사용자 회사 계정의 Google Cloud 프로젝트에서 무료 체험 및 사용량을 확인합니다. `bash tools/cloud-run/check.sh PROJECT_ID`는 읽기 전용입니다. 유료 전환이나 결제는 사용자가 요청하지 않았습니다.
+2. 가상 자료로 Cloud Run Jobs 단발 실행을 먼저 검증합니다. 테스트 모드에서 리드데이타나 Google Drive에 접속하지 않습니다.
+3. 수집 허용 범위와 인증 방법을 확인한 뒤 노트북이 꺼져 있을 때 사용할 수집기와 비공개 저장소를 연결합니다. 분석기는 MODE=files에서 두 파일을 입력받습니다. 일별 누락, 중복 실행, 로그인 만료와 재시도 정책을 확인한 뒤 한국 시각 오전 9시 보고를 목표로 예약합니다.
+4. 직원별 접근 권한과 보고서 전달 경로를 결정한 후 사무실에 연결합니다. 실제 매출과 예시 화면은 분리합니다.
+
+이 저장소는 공개 상태입니다. 매출, 계약 단가, 거래처 명단, 로그인 정보, 인증 키, 실제 보고서나 업무 화면 캡처는 커밋하지 마세요. 가상 자료와 실데이터가 섞이지 않도록 작업합니다.
