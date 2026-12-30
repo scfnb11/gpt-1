@@ -32,13 +32,13 @@ function query(kind, month) {
 
 async function check(kind, month, token, request = fetch) {
   const url = query(kind, month);
-  if (!token || /\s/.test(token)) throw Error("CHECK_TOKEN");
+  if (!token || !/^[!-~]+$/.test(token)) throw Error("CHECK_TOKEN");
   const response = await request(url, {
     method: "GET",
     headers: { Authorization: "Bearer " + token, Accept: "application/json" },
     redirect: "error", credentials: "omit", cache: "no-store",
     signal: AbortSignal.timeout(20000),
-  }).catch(() => { throw Error("CONNECTION_FAILED"); });
+  }).catch(e => { throw Error(e.name === "TimeoutError" ? "TIMEOUT" : "CONNECTION_FAILED"); });
   if (!response.ok) throw Error("HTTP_" + response.status);
   const body = await response.json().catch(() => null);
   const total = body?.pagination?.totalElements;

@@ -57,3 +57,5 @@ Node 및 Docker의 MODE=test 모두 가상 매장 37개와 날짜·중복·누�
 
 ## ERP 크롬 점검 도구 v3
 Node.js가 없는 PC에서는 chrome://extensions 에서 개발자 모드로 tools/erp/chrome 폴더를 로드하고 SCFB ERP 연결 확인 아이콘을 누릅니다. 기존 매출 도구와 별개입니다. python tests/erp_chrome.py 로 모의 화면 확인. 실제 확장 설치와 토큰 인증은 미검증입니다.
+
+v3.1에서는 토큰 없는 접속 점검을 먼저 실행합니다. webRequest 권한은 지정한 API 호스트의 네트워크 오류 코드 확인에만 사용합니다. 모의 화면에서 401, 403, 503과 권한 누락을 확인했으며 실환경 인증은 미확인입니다.

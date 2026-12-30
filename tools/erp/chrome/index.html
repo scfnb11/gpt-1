@@ -9,12 +9,14 @@ input,select,button,output{box-sizing:border-box;width:100%;padding:12px;border-
 button{margin:20px 0;background:#5143bd;color:white;font-weight:bold;cursor:pointer;border:none}
 button:disabled{opacity:.6}output{display:block;background:#eef3ff;border:none}output[data-ok=yes]{background:#daf9ea;color:#005d40}
 </style>
-<main><b>SC F&amp;B · 리드플래닛</b><h1>ERP 연결 확인</h1>
+<main><b>SC F&amp;B · 리드플래닛</b><h1>ERP 연결 확인 · 3.1</h1>
 <p>선택한 항목을 한 번 조회하고 전체 건수만 표시합니다.<br>토큰은 openapi.leadplanet.kr로만 보내며 저장하지 않습니다.</p>
+<button id="probe">① 토큰 없이 접속 점검</button>
+<output id="network" aria-live="polite">먼저 접속을 점검하세요.</output>
 <label for="kind">조회 항목</label>
 <select id="kind"><option value="stores">가맹점 기본정보</option><option value="menus">메뉴 판매량</option><option value="income">손익분석표 (선택 연도 전체)</option><option value="profit">손익분석</option><option value="surveys">설문현황</option><option value="approvals">활동관리결재</option><option value="contracts">전자계약 완료</option><option value="notices">공지사항</option></select>
 <div hidden id="period"><label for="month">조회 연월</label><input type="month" id="month"></div>
 <label for="token">고유토큰</label><input id="token" type="password" autocomplete="off" placeholder="토큰 원문만 붙여넣으세요">
-<button id="run">연결 확인</button>
-<output aria-live="polite">조회 대기 중</output></main>
+<button id="run">② 토큰으로 조회</button>
+<output id="result" aria-live="polite">조회 대기 중</output></main>
 <script src="api.js"></script><script src="ui.js"></script></html>
