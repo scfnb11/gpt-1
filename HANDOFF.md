@@ -9,6 +9,14 @@
 - **일매출 확장 프로그램 2.1** · Chrome 확장 프로그램 관리에서 [tools/SCFB-Excel](tools/SCFB-Excel/README.txt) 폴더를 로드합니다. 로그인은 사용자가 직접 합니다. 한국 시각 기준 전일을 마지막 날로 두 브랜드의 8일치 DailySales 시트를 읽습니다. 자동 보고는 노트북과 브라우저가 켜져 있고 로그인·폴더 권한이 유지되어야 합니다. 기존 브라우저에서 파일 수집이 관찰됐으나 반복 예약의 안정성은 미확인입니다. 오류 시 저장 위치 확인 → 해당 SCFB 폴더 연결 → 최근 두 파일 분석. 보고서와 사무실은 아직 별도입니다.
 - **Google Cloud Run Jobs** · [tools/cloud-run](tools/cloud-run/README.txt)은 1회 분석 작업입니다. 로컬 컨테이너에서 가상 데이터와 제공된 두 브랜드 엑셀을 검증했습니다. Google Cloud 배포와 예약은 미실행입니다. 실제 사이트 자동 로그인, Drive 동기화, 실시간 AI 협업 및 모바일 알림도 아직 연결되지 않았습니다.
 
+## 노트북 및 Cloud Run 검증 기록 · 2026-12-30
+
+- 기준 커밋 `e178d67`을 Windows에 복제했다. Node.js 24에서 package.sh와 같은 파일 구성으로 `MODE=test`를 실행했다. 가상 엑셀 2개, 마라랑 28개점과 파슐랭파스타 9개점, 8일치 분석 결과는 `synthetic=true`, `passed=true`였다. 실제 영업자료는 사용하지 않았다.
+- Chrome에서 Cloud Run 작업 화면 진입을 확인했다. 확장 프로그램의 한국 시간 예약과 당일 중복 방지는 모의 Chrome API로 확인했다. 실제 로그인·다운로드·예약 성공은 미검증이다. worker.js가 실행 성공 전에 last를 기록하므로 당일 실패 후 재시도를 점검해야 한다. files 모드에서는 브랜드별 점포 수를 별도로 검사해야 한다.
+- [Cloud Run Jobs](https://cloud.google.com/run/pricing)의 미국 기준 월 무료량은 240,000 vCPU·초와 450,000 GiB·초다. 1 vCPU, 512 MiB, 1개 작업을 60초 실행하면 60 vCPU·초와 30 GiB·초다. [Cloud Build](https://cloud.google.com/build/pricing)는 기본 풀 e2-standard-2 기준 월 2,500분, [Artifact Registry](https://cloud.google.com/artifact-registry/pricing)는 월 0.5 GiB·월까지 무료다. 모두 공시 한도이며 계정의 남은 할당량을 뜻하지 않는다.
+- [무료 체험](https://cloud.google.com/free/docs/free-cloud-features) 표시를 콘솔에서 확인했다. 유료 전환과 결제를 하지 않는다. 배포 전 연결된 결제 계정과 이번 달 사용량, 빌드 및 저장소·로그·네트워크 비용을 확인한다. 무료 크레딧 사용과 무료 등급 사용을 구분한다.
+- 현재 단계는 CLI 인증 전이다. Google Cloud에서 빌드·배포·실행한 결과는 아직 없다. 다음 담당자는 인증 후 읽기 전용 조회부터 시작한다. 무료 범위가 확인되면 권한 없는 전용 실행 계정으로 가상 자료만 1회 실행한다. 재시도와 예약을 끄고 종료 코드 및 성공 로그를 확인한다. 테스트 이미지와 소스 보관 상태도 확인한다.
+
 ## 새 환경에서 검증
 
 Bash 또는 Cloud Shell에서 저장소 최상위 디렉터리를 기준으로 실행합니다. Docker 빌드는 준비된 임시 폴더만 사용합니다.
